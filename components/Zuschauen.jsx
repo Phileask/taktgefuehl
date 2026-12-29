@@ -113,6 +113,7 @@ function Buehne({ v }) {
 export default function Zuschauen() {
   const v = useSignal(sAuto), m = useSignal(sTracks), [o, setO] = useState(() => ({ ...opt }));
   useEffect(() => { boot(); return () => stopp(); }, []);
+  useEffect(() => setO({ ...opt }), [v?.dann]); // Die App leert den Wunsch, sobald der Song läuft. Das Feld soll das zeigen
   const eigene = (m?.all || []).filter(taugt).sort((a, b) => a.name.localeCompare(b.name)), an = !!v, genug = eigene.length > 1;
   const setz = (k, x) => { opt[k] = x; setO({ ...opt }); if (k === 'technik' || k === 'dann') neuWaehlen(); };
   const Wahl = ({ k, l, leer }) => <label>{l}<select value={o[k]} onChange={e => setz(k, e.target.value)}><option value="">{leer}</option>{eigene.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}</select></label>;
