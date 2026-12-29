@@ -29,6 +29,7 @@ npm run build && npm start
 | `lib/genres.js` | Genres mit Tempobereich, dazu die Mischweise der Dubstep-Stile |
 | `lib/kiste.js` | Merkt sich eigene Musik (IndexedDB) |
 | `lib/pruefen.js`, `lib/pruefen.worker.js` | Prüfen neue Songs im Hintergrund |
+| `lib/verlauf.js` | Merkt sich, wann welcher Song dran war, damit alle an die Reihe kommen |
 | `lib/lernen.js` | „Zuschauen“ lernt nach jedem Übergang ein Stück dazu |
 | `lib/lernstand.js` | Rechnet Gelerntes zusammen, für Browser und Server gleich |
 | `lib/lerndatei.js`, `app/api/lernen/` | Server: speichern das Gelernte in `lernstand.json` |
@@ -42,6 +43,8 @@ Songs sind nicht dabei. Lege deine eigenen Dateien (mp3, m4a, wav, flac …) in 
 ## Wie „Zuschauen“ dazulernt
 
 Nach jedem Übergang rückt die App ihre Auswahl ein Stück weiter, ohne von vorn anzufangen. Sie lernt aus zwei Quellen: aus deinem Urteil („Gut“ oder „Nicht gut“) und aus einer eigenen Messung am Ausgang (kommt der Bass auf dem Drop wirklich, bleibt die Lautstärke gleich?). Dein Urteil zählt mindestens viermal so viel, und die Messung bewegt nie etwas gegen dein Urteil. Gelernt wird, welche Technik, welches Songpaar, welcher Ausstieg und welcher Drop gut funktionieren. Die Messung ersetzt kein Gehör. „Gelerntes vergessen“ setzt alles zurück.
+
+Damit nicht immer dieselben Songs laufen, wartet jeder gespielte Song, bis die anderen passenden dran waren. Das Gelernte entscheidet nur, wer früher und wer später kommt. Songs, die die App noch nicht kennt, zieht sie vor. Die Reihenfolge merkt sich der Browser auch über das Neuladen hinweg.
 
 Das Gelernte steht in `lernstand.json` im Projektordner (nicht im Git). Alle Browser auf diesem Rechner teilen sich die Datei. Läuft der Server gerade nicht, wartet Neues im Browser und wird später nachgetragen. Songs erkennt die App dabei am Namen. Geht die Datei verloren, bringen die Browser ihr Wissen zurück.
 
