@@ -5,12 +5,12 @@ import { isTechno, keyFit } from '@/lib/tracks';
 import { sPruef, sTracks, store, toast } from '@/lib/speicher';
 import { de, sg, wait } from '@/lib/format';
 import { leg } from '@/lib/coach';
-import { kennt, nimm, setzeStil, verwirf, wirf } from '@/lib/kiste';
+import { kennt, nachlegen, nimm, setzeStil, verwirf, wirf } from '@/lib/kiste';
 import { GRUPPEN, genre } from '@/lib/genres';
 import { Le } from '@/lib/ablauf';
 import { useSignal } from './useSignal';
 import Playlist from './Playlist';
-import { titel } from '@/lib/playlist';
+import { MUSIK, titel } from '@/lib/playlist';
 
 const KEYS = [['Q / P', 'Play A / B'], ['W / O', 'CUE A / B (halten)'], ['A S / K L', 'Stups A / B zurück, vor'], ['1–4 / 7–0', 'Hot Cues A / B'], ['← →', 'Crossfader'], ['E / I', 'Key Lock A / B'], ['T', 'Takt tippen'], ['Umschalt + Ziehen', 'Regler fein bewegen'], ['Doppelklick', 'Regler zurück auf Mitte'], ['Mausrad', 'Regler in kleinen Schritten'], ['Teller Mitte ziehen', 'Scratchen und Suchen'], ['Teller Rand ziehen', 'Anschieben, Abbremsen']];
 
@@ -43,14 +43,14 @@ export default function Plattenkiste() {
   };
   useEffect(() => { setStil(store.get('genre', '')); }, []);
   const dateien = async liste => {
-    const fs = [...liste].filter(f => /^audio\//.test(f.type) || /\.(mp3|wav|flac|m4a|aac|ogg|aiff?)$/i.test(f.name)), n = []; if (!fs.length) return toast('Das sind keine Audiodateien. MP3 und WAV gehen sicher, ZIP-Ordner musst du vorher entpacken.');
-    for (const f of fs) if (!kennt(titel(f.name))) { n.push(titel(f.name)); await nimm(titel(f.name), f, stil); }
-    toast(!n.length ? 'Diese Songs sind schon in deiner Kiste.' : `${n.length > 1 ? `${n.length} Songs werden` : `${n[0]} wird`} im Hintergrund geprüft. Du kannst weitermachen.`);
+    const fs = [...liste].filter(f => /^audio\//.test(f.type) || MUSIK.test(f.name)), n = [], alt = []; if (!fs.length) return toast('Das sind keine Audiodateien. MP3 und WAV gehen sicher, ZIP-Ordner musst du vorher entpacken.');
+    for (const f of fs) if (!kennt(titel(f.name))) { n.push(titel(f.name)); await nimm(titel(f.name), f, stil, f.name); } else if (await nachlegen(titel(f.name), f)) alt.push(titel(f.name));
+    toast(!n.length ? alt.length ? `${alt.length > 1 ? `${alt.length} Songs liegen` : `${alt[0]} liegt`} jetzt auch im Ordner „musik“.` : 'Diese Songs sind schon in deiner Kiste.' : `${n.length > 1 ? `${n.length} Songs werden` : `${n[0]} wird`} im Hintergrund geprüft. Du kannst weitermachen.`);
   };
   const weg = t => { if (E.decks.some(d => d.track === t)) return toast('Der Track liegt noch auf einem Deck.'); wirf(t); toast(`${t.name} ist aus der Kiste. Deine Datei auf dem Gerät bleibt.`); };
   return <section id="library" aria-label="Plattenkiste" className={zieh ? 'zieh' : ''} onDragOver={e => { if (e.dataTransfer.types.includes('Files')) { e.preventDefault(); setZieh(true); } }} onDragLeave={e => { if (!e.currentTarget.contains(e.relatedTarget)) setZieh(false); }} onDrop={e => { e.preventDefault(); setZieh(false); dateien(e.dataTransfer.files); }}>
     <div className="row"><h2>Plattenkiste</h2><div className="laden"><label>Genre deiner Songs <select id="genre" value={stil} onChange={e => { setStil(e.target.value); store.set('genre', e.target.value); }}><option value="">Automatisch erkennen</option><Genres /></select></label><label className="btn">Eigene Musik laden<input type="file" id="file" accept="audio/*" multiple onChange={async e => { const el = e.target; await dateien(el.files); el.value = ''; }} /></label></div></div>
-    <p id="libnote">Die Übungstracks erzeugt die App selbst. Eigene Dateien bleiben auf deinem Gerät, und dieser Browser merkt sie sich. Wähl vor dem Laden das Genre, dann findet die App Tempo und Beat sicherer. Steht bei der Tonart „unsicher“, ist sie nicht eindeutig messbar. Dann entscheidet dein Ohr.</p>
+    <p id="libnote">Die Übungstracks erzeugt die App selbst. Eigene Dateien bleiben auf deinem Gerät. Die App kopiert sie in ihren Ordner „musik“, damit du sie in jedem Browser auf diesem Rechner hast. Wähl vor dem Laden das Genre, dann findet die App Tempo und Beat sicherer. Steht bei der Tonart „unsicher“, ist sie nicht eindeutig messbar. Dann entscheidet dein Ohr.</p>
     {pruef.length > 0 && <div id="pruef" role="status"><p>{pruef.length === 1 ? 'Ein Song wird' : `${pruef.length} Songs werden`} im Hintergrund geprüft. Du kannst schon loslegen.</p><ul>{pruef.map((x, i) => <li key={x.id}><span><b>{x.name}</b> {genre(x.stil)?.name || 'Genre wird erkannt'}</span><span>{i ? 'wartet' : 'wird geprüft …'}</span><button onClick={() => { verwirf(x); toast(`${x.name} ist aus der Kiste.`); }} aria-label={`${x.name} nicht laden`}>Abbrechen</button></li>)}</ul></div>}
     <Playlist liest={pruef.length > 0} own={m?.all.filter(t => t.own) || []} />
     <table className="stack">
