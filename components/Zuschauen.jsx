@@ -4,7 +4,9 @@ import Link from 'next/link';
 import { E } from '@/lib/engine';
 import { boot } from '@/lib/schleife';
 import { $, drawWave, fit, overview } from '@/lib/desk';
-import { TECHNIK, kurve, los, neuWaehlen, nochmal, opt, pause, plan, sAuto, selbst, spuren, springe, stelle, stopp, taugt, weiter, wert } from '@/lib/automix';
+import { TECHNIK, kurve, los, neuWaehlen, nochmal, opt, pause, plan, sAuto, selbst, spuren, springe, stelle, stopp, taugt, urteil, weiter, wert } from '@/lib/automix';
+import { abgleich, gelernt, sDatei, sLernen, vergissAlles } from '@/lib/lernen';
+import { bereit } from '@/lib/kiste';
 import { sTracks } from '@/lib/speicher';
 import { useSignal } from './useSignal';
 import { Popup } from './Popups';
@@ -110,16 +112,28 @@ function Buehne({ v }) {
   </>;
 }
 
+// Dein Urteil über den letzten Übergang. Die App lernt daraus sofort
+function Urteil({ u }) {
+  return <div className="urteil" role="group" aria-label="Übergang bewerten"><span>{u.u == null ? `Wie war der Übergang zu ${u.name}?` : 'Gemerkt. Das fließt gleich in die nächste Auswahl ein.'}</span>
+    <button aria-pressed={u.u === 1} onClick={() => urteil(1)}>Gut</button><button aria-pressed={u.u === 0} onClick={() => urteil(0)}>Nicht gut</button></div>;
+}
+function Gelernt() {
+  useSignal(sLernen); const datei = useSignal(sDatei), { n, urteile, w } = gelernt(), l = Object.entries(TECHNIK).map(([k, t]) => [t.n, w['t:' + k] || 0]).sort((a, b) => b[1] - a[1]), gut = l.filter(x => x[1] > .08).slice(0, 2), schlecht = l.filter(x => x[1] < -.08).slice(-2).reverse(), N = l => l.map(x => x[0]).join(' und ');
+  return <div className="gelernt"><h2>Was die App gelernt hat</h2>
+    {n + urteile ? <><p>{n === 1 ? 'Ein Übergang' : `${n} Übergänge`} selbst abgehört, {urteile === 1 ? 'einer' : urteile || 'keiner'} von dir bewertet.{gut.length > 0 && ` Läuft gut: ${N(gut)}.`}{schlecht.length > 0 && ` Läuft weniger gut: ${N(schlecht)}.`}</p>{datei != null && <p className="wo">{datei ? 'Gespeichert in lernstand.json im Projektordner, für alle Browser auf diesem Rechner.' : 'Die Datei lernstand.json ist gerade nicht erreichbar. Das Gelernte liegt so lange in diesem Browser und wird später nachgetragen.'}</p>}<button onClick={vergissAlles}>Gelerntes vergessen</button></>
+      : <p>Noch nichts. Nach jedem Übergang passt sie ihre Auswahl ein Stück an: welche Technik, welche Songs zusammen und welcher Drop. Am meisten hilft es, wenn du die Übergänge bewertest.</p>}</div>;
+}
+
 export default function Zuschauen() {
   const v = useSignal(sAuto), m = useSignal(sTracks), [o, setO] = useState(() => ({ ...opt }));
-  useEffect(() => { boot(); return () => stopp(); }, []);
+  useEffect(() => { boot(); bereit.then(() => abgleich(E.own)); return () => stopp(); }, []);
   useEffect(() => setO({ ...opt }), [v?.dann]); // Die App leert den Wunsch, sobald der Song läuft. Das Feld soll das zeigen
   const eigene = (m?.all || []).filter(taugt).sort((a, b) => a.name.localeCompare(b.name)), an = !!v, genug = eigene.length > 1;
   const setz = (k, x) => { opt[k] = x; setO({ ...opt }); if (k === 'technik' || k === 'dann') neuWaehlen(); };
   const Wahl = ({ k, l, leer }) => <label>{l}<select value={o[k]} onChange={e => setz(k, e.target.value)}><option value="">{leer}</option>{eigene.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}</select></label>;
   return <main id="schau">
     <h1 className={an ? 'vh' : ''}>Zuschauen</h1>
-    {!an && <p className="lead">Die App mischt deine eigenen Songs von selbst. An jedem Regler, der sich bewegt, erklärt ein Popup, warum das gerade passiert.</p>}
+    {!an && <p className="lead">Die App mischt deine eigenen Songs von selbst, Techno und House ebenso wie Dubstep. Bei Dubstep richtet sie sich nach dem Stil, den du in der Plattenkiste gewählt hast: Riddim beginnt mit Double Drops, bei Melodic Dubstep laufen zwei Drops nur zusammen, wenn die Tonarten passen. Mit jedem Übergang lernt sie dazu, vor allem wenn du ihn bewertest. An jedem Regler, der sich bewegt, erklärt ein Popup, warum das gerade passiert.</p>}
     {an && <><section id="szene" aria-label="Was gerade passiert"><div><p className="meta">{v.kopf.meta}</p><p className="titel" aria-live="polite">{v.kopf.t}</p></div>
       {v.pause ? <button className="pri" onClick={pause}>Weiter</button> : v.kopf.dann && <p className="dann"><span>Danach</span>{v.kopf.dann}</p>}</section>
       <section id="console" aria-label="Automatischer Mix"><Buehne v={v} />
@@ -129,12 +143,13 @@ export default function Zuschauen() {
         <button onClick={weiter} disabled={v.laedt}>Nächster Übergang</button>
         <button onClick={selbst} disabled={!v.kann}>Selbst nachmachen</button>
         <button onClick={() => stopp()}>Beenden</button>
-      </div><Zeitleiste v={v} /></section></>}
+      </div>{v.urteil && <Urteil u={v.urteil} />}<Zeitleiste v={v} /></section></>}
     <section id="wahl" aria-label="Einstellungen">
-      <fieldset><legend>Technik</legend><div className="technik">{[['', { n: 'Abwechselnd', d: 'Bei jedem Übergang eine andere, damit du alle vergleichen kannst.' }], ...Object.entries(TECHNIK)].map(([k, t]) => <label key={k} className={o.technik === k ? 'an' : ''}><input type="radio" name="technik" checked={o.technik === k} onChange={() => setz('technik', k)} /><b>{t.n}</b><span>{t.d}</span></label>)}</div></fieldset>
+      <fieldset><legend>Technik</legend><div className="technik">{[['', { n: 'Abwechselnd', d: 'Die App wechselt durch und nimmt öfter, was gut ankommt.' }], ...Object.entries(TECHNIK)].map(([k, t]) => <label key={k} className={o.technik === k ? 'an' : ''}><input type="radio" name="technik" checked={o.technik === k} onChange={() => setz('technik', k)} /><b>{t.n}</b><span>{t.d}</span></label>)}</div></fieldset>
       <div className="songs">{!an && Wahl({ k: 'erst', l: 'Erster Song', leer: 'App sucht aus' })}{Wahl({ k: 'dann', l: 'Nächster Song', leer: 'App sucht passenden aus' })}</div>
       <label className="haken"><input type="checkbox" checked={o.halt} onChange={e => setz('halt', e.target.checked)} />Vor jedem Handgriff anhalten, damit ich in Ruhe lesen kann</label>
       <label className="haken"><input type="checkbox" checked={o.ganz} onChange={e => setz('ganz', e.target.checked)} />Songs ganz ausspielen, statt gleich zum nächsten Übergang zu springen</label>
+      {m && <Gelernt />}
       {!an && (genug ? <button className="pri" onClick={los}>Mix starten</button> : <p>{m ? <>Dafür brauchst du mindestens zwei eigene Songs. Lade sie am <Link href="/">Pult</Link> über „Eigene Musik laden“.</> : 'Deine Songs werden geladen …'}</p>)}
     </section>
   </main>;

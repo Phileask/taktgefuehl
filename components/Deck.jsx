@@ -10,10 +10,10 @@ import { Fader } from './Regler';
 export default function Deck({ i }) {
   const n = 'AB'[i], act = f => e => { const d = E?.decks[i]; if (d?.track) f(d, e); };
   const Taste = ({ id, f, c = '', children, ...p }) => <button className={`hw ${c}`} id={id + i} onClick={f && act(f)} {...p}>{children}</button>;
-  const eins = d => { const t = d.track; t.off = d.pos() % (1920 / t.bpm); regrid(t); merke(t); toast('Raster gesetzt: Hier beginnt jetzt eine Phrase.'); };
+  const eins = d => { const t = d.track; t.off = d.pos() % (1920 / t.bpm); t.selbst = true; regrid(t); merke(t); toast('Raster gesetzt: Hier beginnt jetzt eine Phrase.'); };
   const okt = k => d => {
     const t = d.track, x = t.bpm * k; if (x < 50 || x > 220) return toast('Das wäre kein sinnvolles Tempo mehr.');
-    t.bpm = x; regrid(t); merke(t); d.synced = false; toast(`${t.name} zählt jetzt mit ${de(x, 2)} BPM.`);
+    t.bpm = x; t.selbst = true; regrid(t); merke(t); d.synced = false; toast(`${t.name} zählt jetzt mit ${de(x, 2)} BPM.`);
   };
   const springe = (d, e) => { const r = e.currentTarget.getBoundingClientRect(), p = (e.clientX - r.left) / r.width * d.dur; d.seek(E.quant ? d.snap(p) : p); };
   return <div className="deck" id={`deck${i}`}>
