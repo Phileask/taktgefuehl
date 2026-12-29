@@ -1,0 +1,14 @@
+node_modules
+.next
+.env*
+*.log
+musik
+.claude
+*.mp3
+*.m4a
+*.wav
+*.flac
+*.aac
+*.ogg
+*.aif
+*.aiff
