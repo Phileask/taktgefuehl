@@ -316,12 +316,12 @@ nav a{white-space:nowrap}
 .zug .kn{width:auto;gap:7px}.zug .knob,.zug .fad{cursor:default}
 #faeden{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}#faeden path{fill:none;stroke:var(--mark);stroke-width:3;stroke-linecap:round}
 #pops{position:absolute;inset:0;pointer-events:none;z-index:3}
-.pop{position:absolute;left:0;top:0;background:#f4f1e6;color:#1b1a17;border-radius:8px;padding:9px 12px 11px;font-size:15px;line-height:1.35;box-shadow:0 6px 18px #0008;animation:pop .18s ease-out}
+.pop{position:absolute;left:0;top:0;background:#f4f1e6;color:#1b1a17;border-radius:8px;padding:9px 12px 14px;font-size:15px;line-height:1.35;overflow:hidden;box-shadow:0 6px 18px #0008;animation:pop .18s ease-out}
 .pop.jetzt{background:var(--mark)}.pop .zugleich{font-weight:700;margin:1px 0 3px}.pop.fertig{opacity:.55}
 .pop .was b{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#1b1a17;color:#fff;font-size:16px;margin-right:7px;vertical-align:2px}
 .pop .lauf{position:absolute;left:0;bottom:0;width:100%;height:5px;background:#1b1a17;transform:scaleX(0);transform-origin:left}
-#schau .pop{overflow:hidden;padding:11px 14px 16px;font-size:16px;transition:opacity .3s,background-color .3s}#schau .pop .was{font-size:25px}
-.pop .wo{display:flex;justify-content:space-between;gap:8px;font:600 14px/1.2 var(--cond)}
+#schau .pop{padding:11px 14px 16px;font-size:16px;transition:opacity .3s,background-color .3s}#schau .pop .was{font-size:25px}
+.pop .wo{font-variant-numeric:tabular-nums;display:flex;justify-content:space-between;gap:8px;font:600 14px/1.2 var(--cond)}
 .pop .was{font:700 21px/1.15 var(--cond);margin:2px 0 3px}
 @keyframes pop{from{opacity:0;scale:.94}}
 #szene{display:flex;align-items:center;justify-content:space-between;gap:12px 24px;background:var(--paper);border-radius:10px 10px 0 0;padding:14px 20px;min-height:84px;margin-top:8px}

@@ -9,7 +9,7 @@ const wo = id => { const [, k, i] = id.match(/^([a-z]+)(\d?)/); return k === 'xf
 
 export const Popup = ({ id, mit = [], titel, warum, jetzt, stand = jetzt ? 'jetzt' : 'gleich', rest, nr, von, b, bis }) => <div data-id={id} data-mit={mit.join(' ') || undefined} className={'pop ' + stand}>
   <p className="wo"><span>{[id, ...mit].map(wo).join(' + ')}</span>{stand === 'jetzt' ? 'Jetzt' : stand === 'fertig' ? 'Erledigt' : rest ? `Gleich, noch ${rest}` : 'Gleich'}</p>
-  <p className="was">{nr ? <b>{nr}</b> : null}{titel}</p>{mit.length > 0 && <p className="zugleich">Beide gleichzeitig</p>}<p>{warum}</p>{bis != null && <i className="lauf" data-w={[von, b, bis].join()} />}</div>;
+  <p className="was">{nr ? <b>{nr}</b> : null}{titel}</p>{mit.length > 0 && <p className="zugleich">Beide gleichzeitig</p>}<p>{warum}</p>{bis != null ? <i className="lauf" data-w={[von, b, bis].join()} /> : rest ? <i className="lauf" /> : null}</div>;
 
 /* Am Pult bedient man die Regler selbst. Darum sucht sich jedes Popup den Platz in der Nähe, an dem es am wenigsten verdeckt:
    der Teller stört kaum, Tasten mehr, Mixerregler sehr, die gerade gefragten Regler und andere Popups nie. */
@@ -38,6 +38,6 @@ export default function PultPopups() {
       svg.current.setAttribute('d', L.join(''));
     };
     setze(); const o = new ResizeObserver(setze); o.observe(box.current.parentElement); return () => o.disconnect();
-  }, [pops]);
+  }, [pops.map(p => p.id + p.titel + p.jetzt).join()]); // nicht bei jedem Beat neu platzieren, sonst könnte das Popup wandern
   return <><svg id="faeden" aria-hidden="true"><path ref={svg} /></svg><div id="pops" ref={box}>{pops.map(p => <Popup key={p.id + p.titel} {...p} />)}</div></>;
 }
