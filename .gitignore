@@ -2,7 +2,7 @@ node_modules
 .next
 .env*
 *.log
-musik
+/musik
 .claude
 *.mp3
 *.m4a
