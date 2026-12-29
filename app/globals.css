@@ -277,7 +277,9 @@ nav a{white-space:nowrap}
 #library.zieh{outline:3px dashed var(--ink);outline-offset:10px;border-radius:10px}
 .grp th{padding-top:18px;color:var(--ink);font:700 20px/1 var(--cond)}
 @media(max-width:600px){.stack .grp{display:block}.stack .grp th{display:block;border:0}nav{gap:0}nav a{padding:10px 9px}}
-#liest{margin:0 0 12px;font-weight:600}
+#pruef{margin:0 0 16px}#pruef p{margin:0 0 6px;font-weight:600}#pruef ul{list-style:none;margin:0;padding:0;max-height:260px;overflow:auto}#pruef li{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;border-top:1px solid var(--line);padding:6px 0}#pruef li>span:first-child{flex:1 1 220px}
+.laden{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}.laden label:first-child{font-weight:600}
+#tracks td small{display:block}
 .unklar small{display:block;font-size:.85em}
 
 /* Zuschauen: automatischer Mix mit Erklärungen am Regler */
@@ -331,6 +333,9 @@ nav a{white-space:nowrap}
 .ring.jetzt{border-color:var(--mark);box-shadow:0 0 0 6px #ffd21f40}.ring.fertig{border-color:#ffffff59}
 .steuer{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .steuer button{background:#48494e;color:#fff;border-color:transparent}.steuer .pri{background:#fff;color:#1b1a17}
+.urteil{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-top:14px;min-height:44px}.urteil span{font-weight:600;margin-right:4px}
+.urteil button{background:#48494e;color:#fff;border-color:transparent}.urteil button[aria-pressed=true]{background:var(--mark);color:#1b1a17}
+.gelernt{display:grid;gap:6px;justify-items:start}.gelernt h2{font:700 24px/1.1 var(--cond);margin:0}.gelernt p{margin:0;max-width:70ch}
 #wahl{background:var(--paper);border-radius:10px;padding:20px;margin-top:20px;display:grid;gap:16px;justify-items:start}
 #wahl fieldset{border:0;margin:0;padding:0;width:100%}#wahl legend{font:700 24px/1.1 var(--cond);padding:0;margin-bottom:10px}
 .technik{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px}
