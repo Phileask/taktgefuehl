@@ -12,3 +12,4 @@ node_modules
 *.ogg
 *.aif
 *.aiff
+/lernstand*.json*
