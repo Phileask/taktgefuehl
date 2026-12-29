@@ -4,6 +4,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 import { LV, sLevel, sToast, setLevel, setRouter, store, toast } from '@/lib/speicher';
 import { applyLevel } from '@/lib/desk';
+import Lautstaerke from './Lautstaerke';
 import { useSignal } from './useSignal';
 
 const TABS = [['/', 'Pult'], ['/weg', 'Dein Weg'], ['/lehrbuch', 'Lehrbuch'], ['/zuschauen', 'Zuschauen'], ['/training', 'Training']];
@@ -18,6 +19,7 @@ export default function Kopf() {
       <nav aria-label="Bereiche">
         {TABS.map(([h, t]) => <Link key={h} href={h} aria-current={(h === '/' ? path === '/' : path.startsWith(h)) ? 'page' : undefined}>{t}</Link>)}
       </nav>
+      <Lautstaerke />
       <label className="lv">Stufe
         <select id="level" value={level} onChange={change}>{LV.map((l, i) => <option key={l.n} value={i}>{l.n}</option>)}</select>
       </label>

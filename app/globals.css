@@ -27,6 +27,10 @@ nav{display:flex;gap:4px;flex:1}
 nav a{padding:10px 14px;font-weight:600;text-decoration:none;border-radius:6px}
 nav a:hover{background:#1b1a1714}
 nav a[aria-current]{background:#1b1a17;color:#fff}
+.laut{display:flex;align-items:center;gap:4px}
+.laut button{background:none;border-color:transparent;color:#1b1a17;width:44px;padding:0;display:grid;place-items:center}
+.laut button:hover{background:#1b1a1714;border-color:transparent}
+.laut input{width:120px;height:44px;margin:0;accent-color:#1b1a17;cursor:pointer}
 .lv{display:flex;align-items:center;gap:8px;font-weight:600}
 .lv select{background:#fff;color:#1b1a17;padding:0 10px}
 main{max-width:1240px;margin:auto;padding:0 16px 56px}
@@ -54,7 +58,8 @@ main{max-width:1240px;margin:auto;padding:0 16px 56px}
 /* Pult */
 #console{position:relative;background:linear-gradient(#36373b,var(--body) 120px);color:#fff;border-radius:0 0 14px 14px;padding:14px;box-shadow:0 10px 0 -2px light-dark(#c99f00,#000);touch-action:manipulation;user-select:none;-webkit-user-select:none}
 #waves{position:relative;background:var(--deep);border-radius:6px;overflow:hidden}
-#wave{display:block;width:100%;height:172px;cursor:ew-resize;touch-action:pan-y}
+#wave{display:block;width:100%;height:172px;cursor:grab;touch-action:pan-y}
+#wave.held{cursor:grabbing}
 #blind{position:absolute;inset:0;display:none;place-items:center;font:600 26px var(--cond);background:var(--deep)}
 .noWave #blind{display:grid}
 #phase{display:flex;align-items:center;gap:14px;margin:8px 0 10px;min-height:26px}
@@ -236,7 +241,8 @@ main.book{padding-bottom:56px}
   #coach{position:sticky;top:0;z-index:5}
 }
 @media(max-width:600px){
-  header{gap:4px 12px}.logo{font-size:28px;flex:1}nav{order:3;flex-basis:100%}
+  header{gap:4px 8px}.logo{font-size:28px;flex:1}nav{order:3;flex-basis:100%}
+  .laut{gap:0}.laut input{width:52px}.lv{font-size:0;gap:0}.lv select{font-size:15px;width:128px;padding:0 4px}
   main,#pult{padding-inline:10px}
   #coach{grid-template-columns:auto minmax(0,1fr)!important;padding:10px 12px;min-height:0}
   #coach:not(:has(#count)){grid-template-columns:minmax(0,1fr)!important}
